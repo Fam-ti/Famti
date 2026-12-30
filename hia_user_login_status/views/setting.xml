@@ -1,0 +1,57 @@
+
+<odoo>
+
+    <!-- User Login Settings View -->
+    <record id="user_login_setting_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.user.login</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="5"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+
+        <field name="arch" type="xml">
+
+            <xpath expr="//form" position="inside">
+
+                <app string="User Login System"
+                     name="hia_user_login_status"
+                     data-string="User Log System">
+
+                    <block title="User Logs">
+
+                        <setting string="Store User Session Activity Log"
+                                 help="Enable this option to store user login, logout and session activity information.">
+
+                            <field name="store_user_time"/>
+
+                        </setting>
+
+                    </block>
+
+                </app>
+
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <!-- User Login Settings Action -->
+    <record id="login_status_setting_action" model="ir.actions.act_window">
+
+        <field name="name">User Login Status Setting</field>
+
+        <field name="res_model">res.config.settings</field>
+
+        <field name="view_id" ref="user_login_setting_view_form"/>
+
+        <field name="view_mode">form</field>
+
+        <field name="target">inline</field>
+
+        <field name="context">
+            {'module': 'hia_user_login_status'}
+        </field>
+
+    </record>
+
+</odoo>

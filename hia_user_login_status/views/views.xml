@@ -1,0 +1,176 @@
+
+<odoo>
+
+    <!-- User Form View -->
+    <record id="user_login_status_users_form_inherit" model="ir.ui.view">
+        <field name="name">res.users.view.form.inherit</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='name']" position="before">
+                <field name="status" widget="state_selection"/>
+            </xpath>
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button"
+                        type="object"
+                        icon="fa-sign-in"
+                        name="show_log_record">
+                    <field name="total_log_record"
+                           string="Total Log"
+                           widget="statinfo"/>
+                </button>
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <!-- User Kanban View -->
+    <record id="user_login_status_users_kanban_inherit" model="ir.ui.view">
+        <field name="name">res.users.view.kanban.inherit</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_res_users_kanban"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='name']" position="before">
+                <field name="status" widget="state_selection"/>
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <!-- User List View -->
+    <record id="user_login_status_users_tree_inherit" model="ir.ui.view">
+        <field name="name">res.users.list.inherit</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_tree"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='name']" position="before">
+                <field name="status" widget="state_selection"/>
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <!-- User Search View -->
+    <record id="user_login_status_users_search_inherit" model="ir.ui.view">
+        <field name="name">res.users.search.inherit</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_search"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//search" position="inside">
+                <separator/>
+
+                <filter string="Online Users"
+                        name="online_user"
+                        domain="[('status', '=', 'done')]"/>
+
+                <filter string="Offline Users"
+                        name="offline_user"
+                        domain="[('status', '=', 'blocked')]"/>
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <!-- Login Logger List View -->
+    <record id="res_users_logger_view_tree" model="ir.ui.view">
+        <field name="name">res.users.logger.view.list</field>
+        <field name="model">res.users.logger</field>
+        <field name="arch" type="xml">
+
+            <list string="User Logging Information"
+                  create="false"
+                  edit="false"
+                  delete="false">
+
+                <field name="username"/>
+                <field name="login_time"/>
+                <field name="logout_time"/>
+                <field name="system_use_time"/>
+
+            </list>
+
+        </field>
+    </record>
+
+
+    <!-- Login Logger Search View -->
+    <record id="res_users_logger_view_search" model="ir.ui.view">
+        <field name="name">res.users.logger.search</field>
+        <field name="model">res.users.logger</field>
+        <field name="arch" type="xml">
+
+            <search string="User Login History">
+
+                <field name="username"/>
+                <field name="login_time"/>
+
+                <!-- Today's Login Records -->
+                <filter string="Today"
+                        name="filter_today"
+                        domain="[
+                            ('login_time', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00')),
+                            ('login_time', '&lt;', (context_today() + datetime.timedelta(days=1)).strftime('%Y-%m-%d 00:00:00'))
+                        ]"/>
+
+                <group expand="0" string="Group By">
+
+                    <filter name="group_by_username"
+                            string="Users"
+                            context="{'group_by': 'username'}"/>
+
+                    <filter name="group_by_login_date"
+                            string="Login Date"
+                            context="{'group_by': 'login_time:day'}"/>
+
+                </group>
+
+            </search>
+
+        </field>
+    </record>
+
+
+    <!-- Login Logger Action -->
+    <record id="res_users_logger_action" model="ir.actions.act_window">
+
+        <field name="name">User Logging Information</field>
+        <field name="res_model">res.users.logger</field>
+        <field name="view_mode">list</field>
+
+        <field name="search_view_id"
+               ref="res_users_logger_view_search"/>
+
+        <!-- Open with today's records -->
+        <field name="context">
+            {'search_default_filter_today': 1}
+        </field>
+
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">
+                No Records Found.
+            </p>
+            <p>
+                Enable user session activity tracking from settings.
+            </p>
+        </field>
+
+    </record>
+
+
+    <!-- Login Logger Menu -->
+    <menuitem id="main_menu_res_user_logger"
+              name="User Logging Information"
+              parent="base.menu_users"
+              action="res_users_logger_action"
+              sequence="50"/>
+
+</odoo>
